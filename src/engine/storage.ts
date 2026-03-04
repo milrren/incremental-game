@@ -7,7 +7,6 @@ const STORAGE_KEY = 'idle_game_save_v1';
 export const saveGame = (state: GameState): void => {
   if (typeof window === 'undefined') return;
 
-  // Atualizamos o timestamp antes de salvar
   const stateWithTimestamp = R.assoc('lastSavedAt', Date.now(), state);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(stateWithTimestamp));
 };

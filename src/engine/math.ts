@@ -8,7 +8,6 @@ export const calculateCost = (base: number, rate: number, count: number): number
     Math.floor
   )(rate, count);
 
-// Agora com tipagem correta
 export const getProducerCost = (producer: Producer): number => 
   calculateCost(producer.baseCost, producer.rate, producer.count);
 

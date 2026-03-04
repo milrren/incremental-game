@@ -66,7 +66,6 @@ export function useGameLoop() {
       dismissNotification: (id: string) => setState(dismissNotification(id)),
       buy: (type: keyof GameState['producers']) => setState(buyProducer(type)),
       manualClick: () => setState(addGold(1)),
-      // Opção para o usuário salvar manualmente ou resetar
       reset: () => {
         localStorage.removeItem('idle_game_save_v1');
         window.location.reload();

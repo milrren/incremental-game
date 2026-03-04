@@ -15,7 +15,7 @@ export interface GameState {
   gold: number;
   lastSavedAt: number;
   producers: {
-    miner: Producer; // Se adicionares mais, coloca aqui
+    miner: Producer;
   };
   notifications: GameNotification[];
 }

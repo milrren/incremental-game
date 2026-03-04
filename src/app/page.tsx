@@ -1,7 +1,7 @@
 'use client';
-import { useGameLoop } from './hooks/useGameLoop';
-import { getProducerCost } from './engine/math';
-import { ToastContainer } from './components/ToastContainer';
+import { useGameLoop } from '../hooks/useGameLoop';
+import { getProducerCost } from '../engine/math';
+import { ToastContainer } from '../components/ToastContainer';
 
 export default function IdleGame() {
   const { state, actions } = useGameLoop();

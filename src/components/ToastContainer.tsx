@@ -1,4 +1,4 @@
-import { GameNotification } from '../engine/state';
+import { GameNotification } from '../../src/engine/state';
 
 interface Props {
   notifications: GameNotification[];

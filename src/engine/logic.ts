@@ -1,6 +1,6 @@
 import * as R from 'ramda';
 import { GameState, GameNotification } from './state';
-import { calculateCost, calculateTotalTPS } from './math'; // <- Correção: Importando o que faltava
+import { calculateCost, calculateTotalTPS } from './math';
 
 export const addGold = (amount: number) =>
   R.evolve({ gold: R.add(amount) });
@@ -27,7 +27,6 @@ export const buyProducer = (type: keyof GameState['producers']) => (state: GameS
   )(state);
 };
 
-// Adiciona uma notificação ao array
 export const notify = (message: string, type: GameNotification['type'] = 'info') =>
   R.evolve({
     notifications: R.append({
@@ -40,6 +39,5 @@ export const notify = (message: string, type: GameNotification['type'] = 'info')
 export const dismissNotification = (id: string) =>
   (state: GameState): GameState =>
     R.evolve({
-      // Usamos o casting 'as GameNotification[]' para remover o 'readonly'
       notifications: R.reject(R.propEq(id, 'id')) as (notifs: GameNotification[]) => GameNotification[]
-    }, state) as GameState; // Forçamos o retorno final a ser GameState
+    }, state) as GameState;
