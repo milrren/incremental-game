@@ -1,0 +1,61 @@
+'use client';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { GameState } from '../engine/state';
+import { tick, buyProducer, addGold } from '../engine/logic';
+import { saveGame, loadGame } from '../engine/storage';
+
+export function useGameLoop() {
+  // Inicializa com o save do localStorage
+  const [state, setState] = useState<GameState>(loadGame);
+
+  const requestRef = useRef<number | undefined>(undefined);
+  const previousTimeRef = useRef<number | undefined>(undefined);
+  const lastSaveRef = useRef<number>(0);
+
+  const animate = useCallback((time: number) => {
+    if (previousTimeRef.current !== undefined) {
+      const deltaTime = (time - previousTimeRef.current) / 1000;
+
+      setState((prevState) => {
+        const newState = tick(deltaTime)(prevState);
+
+        // Persistência Automática: Salva a cada 5 segundos
+        if (time - lastSaveRef.current > 5000) {
+          saveGame(newState);
+          lastSaveRef.current = time;
+        }
+
+        return newState;
+      });
+    }
+
+    previousTimeRef.current = time;
+    requestRef.current = requestAnimationFrame(animate);
+  }, []);
+
+  useEffect(() => {
+    requestRef.current = requestAnimationFrame(animate);
+    return () => {
+      if (requestRef.current !== undefined) cancelAnimationFrame(requestRef.current);
+    };
+  }, [animate]);
+
+  useEffect(() => {
+    const handleBeforeUnload = () => saveGame(state);
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [state]); // Sincroniza com o estado atual
+
+  return {
+    state,
+    actions: {
+      buy: (type: keyof GameState['producers']) => setState(buyProducer(type)),
+      manualClick: () => setState(addGold(1)),
+      // Opção para o usuário salvar manualmente ou resetar
+      reset: () => {
+        localStorage.removeItem('idle_game_save_v1');
+        window.location.reload();
+      }
+    }
+  };
+}
