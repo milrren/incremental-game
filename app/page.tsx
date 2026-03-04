@@ -1,6 +1,7 @@
 'use client';
 import { useGameLoop } from './hooks/useGameLoop';
 import { getProducerCost } from './engine/math';
+import { ToastContainer } from './components/ToastContainer';
 
 export default function IdleGame() {
   const { state, actions } = useGameLoop();
@@ -10,8 +11,12 @@ export default function IdleGame() {
 
   return (
     <main className="flex flex-col items-center justify-center min-h-screen bg-slate-900 text-white p-4">
+      <ToastContainer
+        notifications={state.notifications}
+        onDismiss={actions.dismissNotification}
+      />
       <div className="bg-slate-800 p-8 rounded-xl shadow-2xl border border-slate-700 w-full max-w-md">
-        
+
         {/* Painel de Recursos */}
         <div className="text-center mb-8">
           <h2 className="text-sm uppercase tracking-widest text-slate-400">Ouro Total</h2>
@@ -35,7 +40,7 @@ export default function IdleGame() {
               <h3 className="font-bold">Mineiro Automatizado</h3>
               <p className="text-xs text-slate-400">Quantidade: {state.producers.miner.count}</p>
             </div>
-            
+
             <button
               onClick={() => actions.buy('miner')}
               disabled={state.gold < getProducerCost(state.producers.miner)}
@@ -45,7 +50,7 @@ export default function IdleGame() {
             </button>
           </div>
         </div>
-        
+
       </div>
     </main>
   );

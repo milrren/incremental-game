@@ -5,12 +5,19 @@ export interface Producer {
   rate: number;
 }
 
+export interface GameNotification {
+  id: string;
+  message: string;
+  type: 'success' | 'info' | 'gold';
+}
+
 export interface GameState {
   gold: number;
   lastSavedAt: number;
   producers: {
     miner: Producer; // Se adicionares mais, coloca aqui
   };
+  notifications: GameNotification[];
 }
 
 export const INITIAL_STATE: GameState = {
@@ -23,5 +30,6 @@ export const INITIAL_STATE: GameState = {
       baseProduction: 2,
       rate: 1.15
     }
-  }
+  },
+  notifications: []
 };

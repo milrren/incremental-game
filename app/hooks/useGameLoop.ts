@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { GameState } from '../engine/state';
-import { tick, buyProducer, addGold } from '../engine/logic';
+import { tick, buyProducer, addGold, dismissNotification } from '../engine/logic';
 import { saveGame, loadGame } from '../engine/storage';
 
 export function useGameLoop() {
@@ -46,9 +46,24 @@ export function useGameLoop() {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [state]); // Sincroniza com o estado atual
 
+  useEffect(() => {
+    // Pegamos apenas as notificações que ainda não têm um timer (se quiséssemos ser complexos)
+    // Mas o jeito simples e eficaz é: sempre que a lista mudar, agendamos a limpeza da mais antiga.
+    if (state.notifications.length > 0) {
+      const firstNotif = state.notifications[0];
+
+      const timer = setTimeout(() => {
+        setState(prevState => dismissNotification(firstNotif.id)(prevState));
+      }, 5000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [state.notifications]);
+
   return {
     state,
     actions: {
+      dismissNotification: (id: string) => setState(dismissNotification(id)),
       buy: (type: keyof GameState['producers']) => setState(buyProducer(type)),
       manualClick: () => setState(addGold(1)),
       // Opção para o usuário salvar manualmente ou resetar
