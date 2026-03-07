@@ -8,8 +8,13 @@ export default function IdleGame() {
   const { state, actions } = useGameLoop();
 
   const format = (n: number) => Math.floor(n).toLocaleString();
+  const formatOne = (n: number) => n.toFixed(1);
   const hpPercent = Math.max(0, (state.tower.hp / state.tower.maxHp) * 100);
   const repairCost = Math.ceil((state.tower.maxHp - state.tower.hp) * 0.5);
+  const minerCost = getProducerCost(state.producers.miner);
+  const dmgCost = getTowerUpgradeCost(state, 'damage');
+  const spdCost = getTowerUpgradeCost(state, 'attackSpeed');
+  const hpCost = getTowerUpgradeCost(state, 'maxHp');
 
   return (
     <main className="min-h-screen bg-slate-900 text-white p-4 md:p-8">
@@ -18,9 +23,11 @@ export default function IdleGame() {
         onDismiss={actions.dismissNotification}
       />
       <div className="mx-auto w-full max-w-6xl space-y-4">
-        <div className="rounded-xl border border-slate-700 bg-slate-800 p-6 shadow-2xl">
-          <h1 className="text-xl font-black uppercase tracking-widest text-slate-300">Idle Defense MVP</h1>
-          <p className="mt-1 text-sm text-slate-400">Acumule ouro, enfrente ondas e fortaleça a torre.</p>
+        <div className="rounded-xl border border-slate-700 bg-slate-800 px-5 py-4 shadow-2xl">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h1 className="text-lg font-black uppercase tracking-wider text-slate-300">Idle Defense</h1>
+            <p className="text-xs uppercase tracking-wider text-slate-500">Wave {state.combat.wave}</p>
+          </div>
         </div>
 
         <section className="space-y-2">
@@ -31,110 +38,95 @@ export default function IdleGame() {
           <GameCanvas combat={state.combat} tower={state.tower} />
         </section>
 
-        <div className="grid gap-4 md:grid-cols-3">
-          <section className="rounded-xl border border-slate-700 bg-slate-800 p-6">
-            <h2 className="text-xs uppercase tracking-widest text-slate-400">Economia</h2>
-            <p className="mt-2 text-4xl font-black text-yellow-400">{format(state.gold)}</p>
-            <p className="mt-1 text-xs text-slate-400">Ouro total</p>
-
-            <button
-              onClick={actions.manualClick}
-              className="mt-4 w-full rounded-lg border-b-4 border-yellow-800 bg-yellow-600 py-3 font-bold transition-all hover:bg-yellow-500 active:scale-95"
-            >
-              Minerar Ouro Manualmente
-            </button>
-
-            <div className="mt-4 rounded-lg border border-slate-600 bg-slate-700 p-3">
-              <h3 className="font-bold">Mineiro Automatizado</h3>
-              <p className="text-xs text-slate-400">Quantidade: {state.producers.miner.count}</p>
-              <button
-                onClick={() => actions.buy('miner')}
-                disabled={state.gold < getProducerCost(state.producers.miner)}
-                className="mt-3 w-full rounded bg-green-600 px-4 py-2 font-semibold transition-colors hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Comprar ({format(getProducerCost(state.producers.miner))})
-              </button>
-            </div>
-          </section>
-
-          <section className="rounded-xl border border-slate-700 bg-slate-800 p-6">
-            <h2 className="text-xs uppercase tracking-widest text-slate-400">Torre</h2>
-            <p className="mt-2 text-sm text-slate-300">
-              HP: {format(state.tower.hp)} / {format(state.tower.maxHp)}
-            </p>
-            <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-slate-700">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-lg border border-slate-700 bg-slate-800 p-3">
+            <p className="text-[11px] uppercase tracking-wider text-slate-500">Ouro</p>
+            <p className="text-2xl font-black text-yellow-400">{format(state.gold)}</p>
+          </div>
+          <div className="rounded-lg border border-slate-700 bg-slate-800 p-3">
+            <p className="text-[11px] uppercase tracking-wider text-slate-500">Torre HP</p>
+            <p className="text-sm font-semibold text-slate-200">{format(state.tower.hp)} / {format(state.tower.maxHp)}</p>
+            <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-700">
               <div className="h-full bg-emerald-500 transition-all" style={{ width: `${hpPercent}%` }} />
             </div>
-            <p className="mt-3 text-sm text-slate-300">Dano: {state.tower.damage}</p>
-            <p className="text-sm text-slate-300">Velocidade de ataque: {state.tower.attackSpeed.toFixed(2)}/s</p>
-            <p className="text-sm text-slate-300">DPS: {getTowerDPS(state).toFixed(1)}</p>
-            <p className="text-sm text-slate-300">
-              Alcance efetivo: {(100 - state.tower.minTargetProgress).toFixed(1)}% final da trilha
-            </p>
+          </div>
+          <div className="rounded-lg border border-slate-700 bg-slate-800 p-3">
+            <p className="text-[11px] uppercase tracking-wider text-slate-500">Poder</p>
+            <p className="text-sm text-slate-200">Dano {state.tower.damage} • DPS {formatOne(getTowerDPS(state))}</p>
+            <p className="text-xs text-slate-400">Vel. {state.tower.attackSpeed.toFixed(2)}/s</p>
+          </div>
+          <div className="rounded-lg border border-slate-700 bg-slate-800 p-3">
+            <p className="text-[11px] uppercase tracking-wider text-slate-500">Combate</p>
+            <p className="text-sm text-slate-200">Inimigos {state.combat.enemies.length} • Abates {state.combat.totalKills}</p>
+            <p className="text-xs text-slate-400">Alcance {formatOne(100 - state.tower.minTargetProgress)}%</p>
+          </div>
+        </div>
 
+        <section className="rounded-xl border border-slate-700 bg-slate-800 p-4">
+          <h2 className="text-xs uppercase tracking-widest text-slate-500">Acoes Rapidas</h2>
+          <div className="mt-3 grid gap-2 md:grid-cols-2 lg:grid-cols-4">
+            <button
+              onClick={actions.manualClick}
+              className="rounded bg-yellow-600 px-3 py-2 text-sm font-semibold transition-colors hover:bg-yellow-500"
+            >
+              Minerar +1
+            </button>
+            <button
+              onClick={() => actions.buy('miner')}
+              disabled={state.gold < minerCost}
+              className="rounded bg-green-600 px-3 py-2 text-sm font-semibold transition-colors hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Mineiro ({format(minerCost)})
+            </button>
             <button
               onClick={actions.repairTower}
               disabled={state.tower.hp >= state.tower.maxHp || state.gold < repairCost}
-              className="mt-4 w-full rounded bg-sky-700 px-4 py-2 font-semibold transition-colors hover:bg-sky-600 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded bg-sky-700 px-3 py-2 text-sm font-semibold transition-colors hover:bg-sky-600 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Reparar Torre ({format(repairCost)})
+              Reparar ({format(repairCost)})
             </button>
-          </section>
-
-          <section className="rounded-xl border border-slate-700 bg-slate-800 p-6">
-            <h2 className="text-xs uppercase tracking-widest text-slate-400">Combate</h2>
-            <p className="mt-2 text-sm text-slate-300">Onda: {state.combat.wave}</p>
-            <p className="text-sm text-slate-300">Inimigos em campo: {state.combat.enemies.length}</p>
-            <p className="text-sm text-slate-300">Abates totais: {state.combat.totalKills}</p>
-            <p className="text-sm text-slate-300">
-              Status: {state.combat.isWaveActive ? 'Em andamento' : 'Aguardando'}
-            </p>
-
             <button
               onClick={actions.startWave}
               disabled={state.combat.isWaveActive}
-              className="mt-4 w-full rounded bg-rose-700 px-4 py-2 font-semibold transition-colors hover:bg-rose-600 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded bg-rose-700 px-3 py-2 text-sm font-semibold transition-colors hover:bg-rose-600 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {state.combat.isWaveActive ? 'Onda em andamento' : 'Iniciar Proxima Onda'}
+              {state.combat.isWaveActive ? 'Onda em curso' : 'Iniciar Onda'}
             </button>
-          </section>
-        </div>
+          </div>
+        </section>
 
-        <section className="rounded-xl border border-slate-700 bg-slate-800 p-6">
-          <h2 className="text-xs uppercase tracking-widest text-slate-400">Melhorias da Torre</h2>
+        <section className="rounded-xl border border-slate-700 bg-slate-800 p-4">
+          <h2 className="text-xs uppercase tracking-widest text-slate-500">Melhorias da Torre</h2>
 
-          <div className="mt-4 grid gap-3 md:grid-cols-3">
+          <div className="mt-3 grid gap-2 md:grid-cols-3">
             <button
               onClick={() => actions.buyTowerUpgrade('damage')}
-              disabled={state.gold < getTowerUpgradeCost(state, 'damage')}
-              className="rounded-lg border border-slate-600 bg-slate-700 p-4 text-left transition-colors hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={state.gold < dmgCost}
+              className="rounded-lg border border-slate-700 bg-slate-700 p-3 text-left transition-colors hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <p className="font-bold text-rose-300">Poder de Ataque</p>
-              <p className="mt-1 text-xs text-slate-300">Nivel: {state.tower.upgrades.damage}</p>
-              <p className="mt-1 text-xs text-slate-400">Custo: {format(getTowerUpgradeCost(state, 'damage'))}</p>
-              <p className="mt-1 text-xs text-slate-500">+3 dano por compra</p>
+              <p className="text-sm font-bold text-rose-300">Ataque</p>
+              <p className="text-xs text-slate-300">Nv {state.tower.upgrades.damage} • +3 dano</p>
+              <p className="text-xs text-slate-400">{format(dmgCost)} ouro</p>
             </button>
 
             <button
               onClick={() => actions.buyTowerUpgrade('attackSpeed')}
-              disabled={state.gold < getTowerUpgradeCost(state, 'attackSpeed')}
-              className="rounded-lg border border-slate-600 bg-slate-700 p-4 text-left transition-colors hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={state.gold < spdCost}
+              className="rounded-lg border border-slate-700 bg-slate-700 p-3 text-left transition-colors hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <p className="font-bold text-sky-300">Velocidade de Disparo</p>
-              <p className="mt-1 text-xs text-slate-300">Nivel: {state.tower.upgrades.attackSpeed}</p>
-              <p className="mt-1 text-xs text-slate-400">Custo: {format(getTowerUpgradeCost(state, 'attackSpeed'))}</p>
-              <p className="mt-1 text-xs text-slate-500">+0.15 ataques/s e alcance aumentado por compra</p>
+              <p className="text-sm font-bold text-sky-300">Velocidade</p>
+              <p className="text-xs text-slate-300">Nv {state.tower.upgrades.attackSpeed} • +0.15/s</p>
+              <p className="text-xs text-slate-400">{format(spdCost)} ouro</p>
             </button>
 
             <button
               onClick={() => actions.buyTowerUpgrade('maxHp')}
-              disabled={state.gold < getTowerUpgradeCost(state, 'maxHp')}
-              className="rounded-lg border border-slate-600 bg-slate-700 p-4 text-left transition-colors hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={state.gold < hpCost}
+              className="rounded-lg border border-slate-700 bg-slate-700 p-3 text-left transition-colors hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <p className="font-bold text-emerald-300">Blindagem da Torre</p>
-              <p className="mt-1 text-xs text-slate-300">Nivel: {state.tower.upgrades.maxHp}</p>
-              <p className="mt-1 text-xs text-slate-400">Custo: {format(getTowerUpgradeCost(state, 'maxHp'))}</p>
-              <p className="mt-1 text-xs text-slate-500">+30 HP maximo por compra</p>
+              <p className="text-sm font-bold text-emerald-300">Blindagem</p>
+              <p className="text-xs text-slate-300">Nv {state.tower.upgrades.maxHp} • +30 HP</p>
+              <p className="text-xs text-slate-400">{format(hpCost)} ouro</p>
             </button>
           </div>
         </section>
