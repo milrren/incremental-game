@@ -6,10 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "assets:repack": ".venv/bin/python scripts/repack_assets.py"
   },
   "dependencies": {
     "next": "16.1.6",
+    "phaser": "^3.90.0",
     "ramda": "^0.32.0",
     "react": "19.2.3",
     "react-dom": "19.2.3"

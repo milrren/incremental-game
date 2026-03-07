@@ -1,6 +1,7 @@
 'use client';
 import { useGameLoop } from '../hooks/useGameLoop';
 import { getProducerCost, getTowerDPS, getTowerUpgradeCost } from '../engine/math';
+import { GameCanvas } from '../components/GameCanvas';
 import { ToastContainer } from '../components/ToastContainer';
 
 export default function IdleGame() {
@@ -21,6 +22,14 @@ export default function IdleGame() {
           <h1 className="text-xl font-black uppercase tracking-widest text-slate-300">Idle Defense MVP</h1>
           <p className="mt-1 text-sm text-slate-400">Acumule ouro, enfrente ondas e fortaleça a torre.</p>
         </div>
+
+        <section className="space-y-2">
+          <div className="flex items-center justify-between px-1">
+            <h2 className="text-xs uppercase tracking-widest text-slate-400">Campo de Batalha</h2>
+            <p className="text-xs text-slate-500">Renderer: Phaser 3</p>
+          </div>
+          <GameCanvas combat={state.combat} tower={state.tower} />
+        </section>
 
         <div className="grid gap-4 md:grid-cols-3">
           <section className="rounded-xl border border-slate-700 bg-slate-800 p-6">
@@ -59,6 +68,9 @@ export default function IdleGame() {
             <p className="mt-3 text-sm text-slate-300">Dano: {state.tower.damage}</p>
             <p className="text-sm text-slate-300">Velocidade de ataque: {state.tower.attackSpeed.toFixed(2)}/s</p>
             <p className="text-sm text-slate-300">DPS: {getTowerDPS(state).toFixed(1)}</p>
+            <p className="text-sm text-slate-300">
+              Alcance efetivo: {(100 - state.tower.minTargetProgress).toFixed(1)}% final da trilha
+            </p>
 
             <button
               onClick={actions.repairTower}
@@ -111,7 +123,7 @@ export default function IdleGame() {
               <p className="font-bold text-sky-300">Velocidade de Disparo</p>
               <p className="mt-1 text-xs text-slate-300">Nivel: {state.tower.upgrades.attackSpeed}</p>
               <p className="mt-1 text-xs text-slate-400">Custo: {format(getTowerUpgradeCost(state, 'attackSpeed'))}</p>
-              <p className="mt-1 text-xs text-slate-500">+0.15 ataques/s por compra</p>
+              <p className="mt-1 text-xs text-slate-500">+0.15 ataques/s e alcance aumentado por compra</p>
             </button>
 
             <button

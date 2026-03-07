@@ -27,32 +27,39 @@ const applyEconomyTick = (deltaTime: number, state: GameState): GameState => {
 };
 
 const applyTowerAttack = (deltaTime: number, state: GameState): GameState => {
+  const cooldown = Math.max(0, state.tower.attackCooldown - deltaTime);
+
   if (state.combat.enemies.length === 0) {
     return {
       ...state,
       tower: {
         ...state.tower,
-        attackCooldown: Math.max(0, state.tower.attackCooldown - deltaTime)
+        attackCooldown: cooldown
       }
     };
   }
 
   const enemies = [...state.combat.enemies];
-  let cooldown = Math.max(0, state.tower.attackCooldown - deltaTime);
+  const targetIndex = enemies
+    .map((enemy, index) => ({ enemy, index }))
+    .filter(({ enemy }) => enemy.progress >= state.tower.minTargetProgress)
+    .sort((a, b) => b.enemy.progress - a.enemy.progress)[0]?.index;
 
-  if (cooldown <= 0) {
-    enemies[0] = {
-      ...enemies[0],
-      hp: enemies[0].hp - state.tower.damage
+  let nextCooldown = cooldown;
+
+  if (targetIndex !== undefined && cooldown <= 0) {
+    enemies[targetIndex] = {
+      ...enemies[targetIndex],
+      hp: enemies[targetIndex].hp - state.tower.damage
     };
-    cooldown += 1 / state.tower.attackSpeed;
+    nextCooldown += 1 / state.tower.attackSpeed;
   }
 
   return {
     ...state,
     tower: {
       ...state.tower,
-      attackCooldown: cooldown
+      attackCooldown: nextCooldown
     },
     combat: {
       ...state.combat,
@@ -272,6 +279,10 @@ export const buyTowerUpgrade = (type: TowerUpgradeType) => (state: GameState): G
 
   if (type === 'attackSpeed') {
     updatedTower.attackSpeed = Number((updatedTower.attackSpeed + 0.15).toFixed(2));
+    updatedTower.minTargetProgress = Math.max(
+      34,
+      Number((updatedTower.minTargetProgress - 2.5).toFixed(2))
+    );
   }
 
   if (type === 'maxHp') {

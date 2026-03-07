@@ -23,6 +23,7 @@ export interface TowerState {
   damage: number;
   attackSpeed: number;
   attackCooldown: number;
+  minTargetProgress: number;
   upgrades: Record<TowerUpgradeType, number>;
 }
 
@@ -71,6 +72,7 @@ export const INITIAL_STATE: GameState = {
     damage: 10,
     attackSpeed: 1,
     attackCooldown: 0,
+    minTargetProgress: 62,
     upgrades: {
       damage: 0,
       attackSpeed: 0,
